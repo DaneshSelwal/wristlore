@@ -1,8 +1,34 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+val signingFile = rootProject.file("keystore.properties")
+val releaseProperties = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+}
+val signingReady = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
+    val value = releaseProperties.getProperty(it)
+    !value.isNullOrBlank() && !value.startsWith("PASTE_")
+}
+
 android {
+    signingConfigs {
+        create("release") {
+            if (signingReady) {
+                storeFile = rootProject.file(releaseProperties.getProperty("storeFile"))
+                storePassword = releaseProperties.getProperty("storePassword")
+                keyAlias = releaseProperties.getProperty("keyAlias")
+                keyPassword = releaseProperties.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
     namespace = "io.github.daneshselwal.wristlorelite"
     compileSdk = 35
     defaultConfig {
@@ -19,6 +45,14 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+// Keep debug builds independent and never silently produce an unsigned release.
+if (!signingReady) {
+    tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+        doFirst { throw GradleException("Complete wristlore-lite/keystore.properties before signing a release.") }
+    }
+}
+
 dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha12")

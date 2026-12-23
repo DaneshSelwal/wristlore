@@ -9,3 +9,11 @@ exports/
 secrets/
 stock_faces/
 research/
+
+# Android signing and private backups
+*.jks
+*.keystore
+keystore.properties
+secrets_backup/
+watch_key.txt
+pair_transcript_*.json

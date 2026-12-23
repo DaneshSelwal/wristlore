@@ -39,3 +39,18 @@ Allow Nothing X to write to Health Connect and complete its normal sync. Select 
 ## Build and checks
 
 Use JDK 17 and Android SDK 35. On this Mac run `./build.sh :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`. The APK is in `app/build/outputs/apk/debug/`. The library code and face assets are adapted from the included Wristlore project under AGPL-3.0. See LICENSE.
+
+### Release signing
+
+Create a private, untracked `wristlore-lite/keystore.properties` with mode 600. Use Java properties syntax and an absolute store path or a path relative to the Lite project root.
+
+```properties
+storeFile=/absolute/path/to/release.jks
+keyAlias=cmfcompanion
+storePassword=PASTE_STORE_PASSWORD
+keyPassword=PASTE_KEY_PASSWORD
+```
+
+The original companion configuration reused the store password for the key. Replace both placeholders locally. Debug signing stays independent. Compare the release certificate with the installed Lite certificate before updating a device. A different certificate prevents an in-place upgrade. Keep the installed app and its data intact.
+
+The Lite release signing check runs on relevant pull requests or manual dispatch. It builds and verifies a release APK with a disposable key, then deletes the temporary signing inputs. It publishes nothing. Production credentials require separate validation.

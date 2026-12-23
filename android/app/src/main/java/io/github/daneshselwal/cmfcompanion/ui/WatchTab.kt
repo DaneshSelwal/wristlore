@@ -9,6 +9,8 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,6 +59,7 @@ import io.github.daneshselwal.cmfcompanion.protocol.WatchContact
 private enum class Page(val title: String, val sub: String, val glyph: String) {
     HOME("Watch", "", ""),
     // On your wrist
+    WALLPAPER("Wallpaper", "Claude Sun 6 or your own photo", "◉"),
     FACES("Watch faces", "Install, order and switch faces", "◐"),
     CARDS("Widgets", "Order of the cards beside the face", "▤"),
     WORLD_CLOCK("World clock", "Cities and their time", "◎"),
@@ -98,7 +101,7 @@ private val NX_TILES: List<Pair<String, Page?>> = listOf(
 // What Nothing X keeps under Device Settings, plus our extra watch features.
 private val DEVICE_SETTINGS_PAGES = listOf(
     Page.CONTACTS, Page.QUICK_REPLIES, Page.SLEEP, Page.WORLD_CLOCK, Page.MUSIC,
-    Page.DISPLAY, Page.WEATHER, Page.FACES, Page.ALARMS, Page.TODO, Page.WOMEN, Page.CALLS, Page.CAMERA,
+    Page.DISPLAY, Page.WEATHER, Page.WALLPAPER, Page.FACES, Page.ALARMS, Page.TODO, Page.WOMEN, Page.CALLS, Page.CAMERA,
 )
 private val MY_PAGE_PAGES = listOf(Page.PROFILE, Page.CLAUDE, Page.APPEARANCE)
 
@@ -183,7 +186,11 @@ fun WatchTab(
                 Page.NOTIFICATIONS -> NotificationsPage(vm)
                 Page.HEALTH -> HealthPage(vm)
                 Page.ALARMS -> AlarmsPage(vm)
-                Page.FACES -> FacesPage(vm)
+                Page.WALLPAPER -> WallpaperPage(vm)
+                Page.FACES -> {
+                    Button(onClick = { page = Page.WALLPAPER }) { Text("Wallpaper gallery") }
+                    FacesPage(vm)
+                }
                 Page.REMINDERS -> RemindersPage(vm)
                 Page.DISPLAY -> DisplayPage(vm)
                 Page.WEATHER -> WeatherPage(vm)
@@ -561,8 +568,9 @@ private fun FacesPage(vm: WatchViewModel) {
             title = { Text(if (face != null) "Install \"${face.name}\"?" else "Not a watch face") },
             text = {
                 if (face == null) Text("This file failed the watch-face checks, so it will not be sent.")
-                else Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                else Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${bytes.size / 1024} KB. Takes a minute or two; keep the watch next to the phone.", fontSize = 13.sp)
+                    Text(WALLPAPER_WARNING, color = Palette.Accent)
                     Text("Replace which face?", fontWeight = FontWeight.Medium)
                     choices.forEach { f ->
                         Row(Modifier.fillMaxWidth().clickable { replace = f.id }, verticalAlignment = Alignment.CenterVertically) {

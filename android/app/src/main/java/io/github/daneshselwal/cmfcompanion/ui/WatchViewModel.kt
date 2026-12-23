@@ -175,20 +175,28 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
      * Validate and install a watch-face file. With [replaceId], that face is deleted first (the
      * watch has no "replace": delete + add is the reliable way). Returns an error for an invalid file.
      */
-    fun uploadWatchface(bytes: ByteArray, replaceId: Long? = null): String? {
+    fun uploadWatchface(bytes: ByteArray, replaceId: Long? = null,
+                        wallpaperResult: ((Boolean) -> Unit)? = null): String? {
+        if (busy) return "Another operation is in progress."
+        require(wallpaperResult == null || replaceId == null)
         val face = Features.checkWatchface(bytes) ?: return "This isn't a CMF watch-face file (checks failed), so nothing was sent."
         run("Watch face \"${face.name}\"") {
+            var installed = false
             faceProgress = 0
             try {
                 val dir = java.io.File(getApplication<Application>().filesDir, "faces").apply { mkdirs() }
-                WatchLink.use { c ->
+                val transfer: suspend (io.github.daneshselwal.cmfcompanion.ble.WatchConnection) -> Unit = { c ->
+                    if (wallpaperResult != null) {
+                        check(face.name !in settings.installedFaces && face.id !in settings.installedFaces.values &&
+                            face.id.toLong() !in settings.watchFaceIds) { "Face already installed. Choose another wallpaper." }
+                    }
                     AppLog.add("face upload: \"${face.name}\" id ${face.id}, ${bytes.size} B, replace $replaceId; watch list ${settings.watchFaceIds}, app-installed ${settings.installedFaces}")
                     if (replaceId != null && replaceId != face.id.toLong()) {
                         status = "Removing the old face…"
                         if (!deleteOnLink(c, replaceId, null)) error("the watch didn't remove face #$replaceId, so nothing new was added")
                     }
                     // The watch refuses a face with an id it already has: remove our old copy first.
-                    if (face.name in settings.installedFaces) {
+                    if (wallpaperResult == null && face.name in settings.installedFaces) {
                         status = "Removing the old copy…"
                         deleteOnLink(c, face.id.toLong(), bytes)
                     }
@@ -206,7 +214,10 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     resultMessage = "\"${face.name}\" installed. If the watch still shows the old face, press and hold the watch face and pick it."
                 }
+                if (wallpaperResult == null) WatchLink.use(transfer) else WatchLink.onExistingLink(transfer)
+                installed = true
             } finally {
+                wallpaperResult?.invoke(installed)
                 faceProgress = null
             }
             null

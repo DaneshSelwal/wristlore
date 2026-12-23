@@ -48,6 +48,18 @@ object WatchLink {
         }
     }
 
+    /** Never initiate a reconnect or its clock setup for a wallpaper. */
+    suspend fun onExistingLink(block: suspend (WatchConnection) -> Unit) = lock.withLock {
+        val c = conn?.takeIf { it.isConnected && connected.value }
+            ?: error("Connect your watch before uploading")
+        try {
+            c.drain()
+            block(c)
+        } finally {
+            if (!c.isConnected) drop()
+        }
+    }
+
     /** Like [use], but only if already connected; returns false instead of connecting. */
     suspend fun useIfConnected(block: suspend (WatchConnection) -> Unit): Boolean {
         if (!_connected.value) return false

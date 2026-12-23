@@ -64,6 +64,8 @@ Only the **Watch Pro 2** (firmware 1.0.0.73) has been tested. The Watch Pro and 
 family but are untested. iOS is out of scope. See the [roadmap](docs/ROADMAP.md), the
 [watch feature map](docs/WATCH_CAPABILITIES.md) and the [early development log](PROGRESS.md).
 
+[Agent plugin and wallpaper gallery](docs/AGENT_PLUGIN.md) · Experimental. Custom faces may restart the watch and erase today’s counters.
+
 ## Quick start
 
 ### Android app

@@ -1,0 +1,11 @@
+{
+  "name": "wristlore",
+  "version": "0.1.0",
+  "description": "Preview and stage photo wallpapers for approval in Wristlore on Android.",
+  "mcpServers": {
+    "wristlore": {
+      "command": "uv",
+      "args": ["run", "--script", "${CLAUDE_PLUGIN_ROOT}/server.py"]
+    }
+  }
+}

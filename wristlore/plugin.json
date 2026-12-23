@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wristlore",
+  "version": "0.1.0",
+  "description": "Preview and stage photo wallpapers for approval in Wristlore on Android.",
+  "author": { "name": "Wristlore contributors" }
+}

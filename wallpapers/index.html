@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wristlore · Claude Sun collection</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121317;color:#fbf7ed;font:16px/1.5 system-ui,sans-serif;margin:auto;max-width:1320px;padding:4vw}
+header,section,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header{justify-content:space-between;margin:24px 0 16px}
+small{color:#efb18b;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+h1,h2{font:normal clamp(36px,5vw,64px)/1.1 Georgia,serif;margin:10px 0}
+h2{font-size:30px} p{color:#c4c2c2;margin:10px 0}
+button{border:1px solid #6d686b;background:none;color:inherit;border-radius:30px;font:inherit;padding:8px 19px;cursor:pointer}
+button[aria-pressed=true]{background:#ffe5ca;color:#302223;border-color:transparent}
+select{background:#29292e;color:#fff;font:inherit;padding:6px 12px;border-radius:12px;margin-bottom:10px}
+button:hover{border-color:white}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:30px;margin:40px 0}
+img{width:100%;display:block;border-radius:50%;box-shadow:0 0 0 5px #29292e,0 8px 25px #0006;margin:10px auto 28px;max-width:440px}
+section{border-top:1px solid #434147;padding:32px 0;gap:36px}
+section img{width:164px;margin:0}section div{flex:1;min-width:220px}
+strong{color:#ffc8ac} code{font:14px monospace;color:#adacb1}
+</style>
+<small>Wristlore &nbsp; / &nbsp; CMF Watch Pro 2</small>
+<header><h1>Claude Sun collection</h1>
+<nav aria-label="Preview controls">
+<button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night</button>
+<button id="play">Show stills</button>
+</nav></header>
+<p>One frame per second · 60-second loops · Illustrative readings · Pictures decoded from each face file</p>
+<p><strong>Experimental. All eight faces may restart the watch and erase today's counters.</strong> These previews run locally. No connection or upload.</p>
+<main>
+<article><img src="Nimbus.gif" alt="Claude Sky"><small>01 / Nimbus</small><h2>Claude Sky</h2><p>The cloud crosses the sky in 30 seconds when calm and 10 seconds in storms. Choose a condition to see the motion.</p><label>Weather <select id="weather"><option>Clear</option><option>Clouds</option><option>Wind</option><option>Rain</option><option>Snow</option><option>Ice</option><option>Fog</option><option>Storm</option><option>Partly</option></select></label><br><code>1,035,347 bytes · 533 pictures</code></article>
+<article><img src="Codex.gif" alt="Circuit garden"><small>02 / Codex</small><h2>Circuit garden</h2><p>A mint terminal bot types under a canopy of pulsing traces and falls asleep beside its console.</p><code>1,181,057 bytes · 476 pictures</code></article>
+<article><img src="Gemini.gif" alt="Binary stars"><small>03 / Gemini</small><h2>Binary stars</h2><p>Twin lights orbit above a lavender robot with two bright fins.</p><code>1,511,992 bytes · 476 pictures</code></article>
+<article><img src="Agy.gif" alt="Sky islands"><small>04 / Agy</small><h2>Sky islands</h2><p>The agy courier works under a stream of paper planes between floating islands.</p><code>1,535,202 bytes · 476 pictures</code></article>
+
+<article><img src="Alpine.gif" alt="Claude and a steam train in the mountains"><small>05 / Alpine</small>
+<h2>Mountain railway</h2><p>Gondolas cross the pass as the steam train rolls over the viaduct. Snow falls around Claude’s desk and bed.</p>
+<code>1,669,579 bytes · 476 pictures</code></article>
+<article><img src="Lagoon.gif" alt="Claude below a whale and calf"><small>06 / Lagoon</small>
+<h2>Reef nursery</h2><p>A whale and calf swim in tandem above Claude. Bubbles drift past the coral while their tails and fins move independently.</p>
+<code>1,573,772 bytes · 476 pictures</code></article>
+<article><img src="Cosmos.gif" alt="Claude at a rocket launch site"><small>07 / Cosmos</small>
+<h2>Orbital outpost</h2><p>A rocket climbs and lands under a ringed planet. Meteors cross the sky as the exhaust flickers and the stars pulse.</p>
+<code>1,274,177 bytes · 476 pictures</code></article>
+</main>
+<p><strong>High concern for all seven scenes.</strong> Each retains Sun 6’s seconds-driven pictures, solar conditions and grouped layout. Sun 6 ran about 22 hours before a restart on 11 December 2026 at 07:40. Sun 8 and Claude Lite also restarted the watch. The cause remains unknown.</p>
+<section><img src="Pulse.gif" alt="A single dot circles a two-digit seconds counter">
+<div><small>08 / Diagnostic only</small><h2>Pulse</h2>
+<p>One seconds widget on a black dial. No solar conditions, Sun layout, or time-of-day display. The suspected seconds mechanism remains, so restart risk is unknown.</p>
+<code>21,487 bytes · 62 pictures</code></div></section>
+<script>
+const dayButton=document.querySelector('#day'),nightButton=document.querySelector('#night'),toggle=document.querySelector('#play');
+let dark=false,animate=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const weather=document.querySelector("#weather");
+weather.onchange=show;
+function show(){
+  dayButton.setAttribute('aria-pressed',!dark);
+  nightButton.setAttribute('aria-pressed',dark);
+  toggle.textContent=animate?'Show stills':'Play animations';
+  for(const img of document.images){
+    const name=img.getAttribute('src').split(/[.-]/)[0];
+    img.src=name+(dark&&name!=='Pulse'?'-night':'')+(name==='Nimbus'&&weather.value!=='Clear'?'-'+weather.value:'')+(animate?'.gif':'.png');
+  }
+}
+dayButton.onclick=()=>{dark=false;show()};
+nightButton.onclick=()=>{dark=true;show()};
+toggle.onclick=()=>{animate=!animate;show()};
+show();
+</script>
+</html>

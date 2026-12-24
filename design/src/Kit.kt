@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -317,7 +318,7 @@ fun <T> Segments(options: List<Pair<T, String>>, selected: T, enabled: Boolean =
         options.forEach { (key, label) ->
             val on = key == selected
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) c.ink else Color.Transparent)
+                Modifier.weight(label.length + 4f).clip(RoundedCornerShape(20.dp)).background(if (on) c.ink else Color.Transparent)
                     .selectable(on, enabled, Role.RadioButton) { onSelect(key) }.heightIn(min = 44.dp).padding(horizontal = 2.dp),
                 Alignment.Center,
             ) {
@@ -423,7 +424,8 @@ fun HorizonSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> U
         shape = HorizonShape, containerColor = c.ground, contentColor = c.ink, tonalElevation = 0.dp, dragHandle = null,
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(PaddingValues(24.dp, 44.dp, 24.dp, 28.dp)),
+            Modifier.fillMaxWidth().heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .86f)
+                .verticalScroll(rememberScrollState()).padding(PaddingValues(24.dp, 44.dp, 24.dp, 28.dp)),
             Arrangement.spacedBy(14.dp), content = content,
         )
     }

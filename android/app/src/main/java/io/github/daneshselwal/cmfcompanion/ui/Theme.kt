@@ -1,281 +1,177 @@
 package io.github.daneshselwal.cmfcompanion.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.github.daneshselwal.wristlore.design.Aside
+import io.github.daneshselwal.wristlore.design.Daylight
+import io.github.daneshselwal.wristlore.design.Heading
+import io.github.daneshselwal.wristlore.design.Mark
+import io.github.daneshselwal.wristlore.design.MarkButton
+import io.github.daneshselwal.wristlore.design.Say
+import io.github.daneshselwal.wristlore.design.StripPage
+import io.github.daneshselwal.wristlore.design.SwitchRow
+import io.github.daneshselwal.wristlore.design.Waiting
+import io.github.daneshselwal.wristlore.design.World
+import io.github.daneshselwal.wristlore.design.Worlds
+import io.github.daneshselwal.wristlore.design.Wrist
+import io.github.daneshselwal.wristlore.design.WristTheme
+import io.github.daneshselwal.wristlore.design.light
 
-/** App colours. Backed by Compose state, so switching light / dark redraws everything. */
+// The main app on top of the shared kit in design/src. See docs/REDESIGN.md.
+
+/** Short names for the colours of the moment. */
 object Palette {
-    var isDark by mutableStateOf(false)
-        private set
-    var Bg by mutableStateOf(Color.White); private set
-    var Card by mutableStateOf(Color.White); private set
-    var CardHi by mutableStateOf(Color.White); private set
-    var Line by mutableStateOf(Color.White); private set
-    var Text by mutableStateOf(Color.Black); private set
-    var Dim by mutableStateOf(Color.Gray); private set
-    var Accent by mutableStateOf(Color.Red); private set
-    var OnAccent by mutableStateOf(Color.White); private set
-    var Heart by mutableStateOf(Color.Red); private set
-    var Spo2 by mutableStateOf(Color.Blue); private set
-    var Stress by mutableStateOf(Color.Yellow); private set
-    var Steps by mutableStateOf(Color.Green); private set
-    var Deep by mutableStateOf(Color.Blue); private set
-    var Light by mutableStateOf(Color.Blue); private set
-    var Rem by mutableStateOf(Color.Magenta); private set
-    var Awake by mutableStateOf(Color.Yellow); private set
-    val Zones: List<Color> get() = listOf(Color(0xFF9E9E9E), Spo2, Steps, Stress, Heart)
+    val Text: Color @Composable @ReadOnlyComposable get() = Wrist.light.ink
+    val Dim: Color @Composable @ReadOnlyComposable get() = Wrist.light.muted
+    val Accent: Color @Composable @ReadOnlyComposable get() = Wrist.light.accent
+}
 
-    init { apply(false) }
+/** The world of the face on the watch, the state of the sun, and the way back. Set once in App. */
+val LocalWorld = compositionLocalOf { Worlds.Unknown }
+val LocalDaylight = staticCompositionLocalOf { Daylight(false) }
+val LocalBack = compositionLocalOf<(() -> Unit)?> { null }
 
-    fun apply(dark: Boolean) {
-        isDark = dark
-        if (dark) {
-            Bg = Color(0xFF000000); Card = Color(0xFF141414); CardHi = Color(0xFF222222); Line = Color(0xFF262626)
-            Text = Color(0xFFF5F5F5); Dim = Color(0xFF8C8C8C)
-            Accent = Color(0xFFFF3B3F); OnAccent = Color.White
-            Heart = Color(0xFFFF4D5E); Spo2 = Color(0xFF4DA3FF); Stress = Color(0xFFFFC23D); Steps = Color(0xFF3DDC84)
-            Deep = Color(0xFF6B6BE0); Light = Color(0xFF9C9CF2); Rem = Color(0xFFC77DFF); Awake = Color(0xFFFFB347)
-        } else {
-            // Nothing-style: paper white, black type, one red accent.
-            Bg = Color(0xFFF2F2EF); Card = Color(0xFFFFFFFF); CardHi = Color(0xFFEDEDEA); Line = Color(0xFFE3E3DF)
-            Text = Color(0xFF111111); Dim = Color(0xFF6E6E6A)
-            Accent = Color(0xFFD71921); OnAccent = Color.White
-            Heart = Color(0xFFE5484D); Spo2 = Color(0xFF2F7FE0); Stress = Color(0xFFD9940F); Steps = Color(0xFF16955A)
-            Deep = Color(0xFF4545C2); Light = Color(0xFF7E7EE0); Rem = Color(0xFF9C4FD9); Awake = Color(0xFFE8892E)
-        }
+/** [mode] is the saved choice: "light", "dark" or "system". */
+@Composable
+fun AppTheme(mode: String, world: World, content: @Composable () -> Unit) {
+    val night = when (mode) { "dark" -> true; "system" -> isSystemInDarkTheme(); else -> false }
+    val daylight = remember { Daylight(night) }
+    LaunchedEffect(night) { daylight.settle(night) }
+    WristTheme(world.light(if (daylight.dark) 1f else 0f)) {
+        CompositionLocalProvider(LocalWorld provides world, LocalDaylight provides daylight, content = content)
+    }
+}
+
+/** A page with a short sky. It gets a back arrow when there is somewhere to go back to. */
+@Composable
+fun Screen(title: String, content: @Composable ColumnScope.() -> Unit) =
+    StripPage(title, LocalDaylight.current, LocalWorld.current, LocalBack.current, ground = content)
+
+/** What the app is doing, or the result of the last thing it did. Read aloud when it changes. */
+@Composable
+fun StatusLine(vm: WatchViewModel) = StatusText(vm.busy, vm.status, vm.faceProgress)
+
+@Composable
+fun StatusText(busy: Boolean, status: String, percent: Int? = null) {
+    val aloud = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    when {
+        percent != null -> Waiting("$percent%. ${status.ifEmpty { "Sending the face…" }} Keep the watch close.")
+        busy -> Waiting(status.ifEmpty { "Talking to the watch…" }, aloud)
+        status.isNotEmpty() -> Say(status, aloud)
+    }
+}
+
+/** A group of things that belong together: a heading and space, no box. */
+@Composable
+fun Section(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().padding(top = if (title != null) 14.dp else 0.dp), Arrangement.spacedBy(8.dp)) {
+        if (title != null) Heading(title)
+        content()
     }
 }
 
 @Composable
-fun AppTheme(mode: String = "light", content: @Composable () -> Unit) {
-    val dark = when (mode) {
-        "dark" -> true
-        "system" -> isSystemInDarkTheme()
-        else -> false
-    }
-    if (Palette.isDark != dark) Palette.apply(dark)
-    val scheme = if (dark) {
-        darkColorScheme(
-            primary = Palette.Accent, onPrimary = Palette.OnAccent, secondary = Palette.Accent,
-            background = Palette.Bg, surface = Palette.Bg, surfaceVariant = Palette.Card,
-            onBackground = Palette.Text, onSurface = Palette.Text, onSurfaceVariant = Palette.Dim,
-            surfaceContainer = Palette.Card, surfaceContainerHigh = Palette.Card, outline = Palette.Line,
-        )
-    } else {
-        lightColorScheme(
-            primary = Palette.Accent, onPrimary = Palette.OnAccent, secondary = Palette.Accent,
-            background = Palette.Bg, surface = Palette.Bg, surfaceVariant = Palette.Card,
-            onBackground = Palette.Text, onSurface = Palette.Text, onSurfaceVariant = Palette.Dim,
-            surfaceContainer = Palette.Card, surfaceContainerHigh = Palette.Card, outline = Palette.Line,
-        )
-    }
-    MaterialTheme(colorScheme = scheme, content = content)
-}
+fun Hint(text: String, color: Color = Palette.Dim) = Aside(text, color = color)
 
-/** Rounded card used everywhere (hairline border in light mode). */
+// ---------------------------------------------------------------- buttons that take any content
+
 @Composable
-fun Panel(modifier: Modifier = Modifier, decor: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier.fillMaxWidth().clip(shape).background(Palette.Card).then(decor)
-            .then(if (Palette.isDark) Modifier else Modifier.border(1.dp, Palette.Line, shape))
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        content = content,
-    )
+private fun Pill(
+    onClick: () -> Unit, modifier: Modifier, enabled: Boolean, fill: Color, ink: Color, tall: Int, size: Int,
+    content: @Composable RowScope.() -> Unit,
+) = Row(
+    modifier.alpha(if (enabled) 1f else .45f).clip(RoundedCornerShape(50)).background(fill)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .heightIn(min = tall.dp).widthIn(min = 48.dp).padding(horizontal = if (fill == Color.Transparent) 10.dp else 18.dp, vertical = 8.dp),
+    Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+) {
+    CompositionLocalProvider(
+        LocalContentColor provides ink,
+        LocalTextStyle provides LocalTextStyle.current.copy(fontSize = size.sp, lineHeight = (size + 4).sp, fontWeight = FontWeight.SemiBold),
+    ) { content() }
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) =
-    Text(text.uppercase(), modifier, color = Palette.Dim, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)
-
-// ---------------------------------------------------------------- dot-matrix numbers
-
-private val DOTS: Map<Char, List<String>> = mapOf(
-    '0' to listOf(".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
-    '1' to listOf("..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."),
-    '2' to listOf(".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"),
-    '3' to listOf("####.", "....#", "....#", ".###.", "....#", "....#", "####."),
-    '4' to listOf("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."),
-    '5' to listOf("#####", "#....", "####.", "....#", "....#", "#...#", ".###."),
-    '6' to listOf("..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."),
-    '7' to listOf("#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."),
-    '8' to listOf(".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."),
-    '9' to listOf(".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."),
-    ':' to listOf(".", "#", "#", ".", "#", "#", "."),
-    '.' to listOf(".", ".", ".", ".", ".", ".", "#"),
-    ',' to listOf(".", ".", ".", ".", ".", "#", "#"),
-    '-' to listOf("...", "...", "...", "###", "...", "...", "..."),
-    '%' to listOf("##...", "##..#", "...#.", "..#..", ".#...", "#..##", "...##"),
-    '—' to listOf("...", "...", "...", "###", "...", "...", "..."),
-    ' ' to listOf("..", "..", "..", "..", "..", "..", ".."),
-    '\'' to listOf("#", "#", ".", ".", ".", ".", "."),
-    '"' to listOf("#.#", "#.#", "...", "...", "...", "...", "..."),
-)
-
-fun dotsSupported(s: String) = s.isNotEmpty() && s.all { it in DOTS }
-
-/** Numbers drawn as round dots on a 5×7 grid — the Nothing look. [height] is the glyph height. */
-@Composable
-fun DotText(text: String, height: TextUnit, color: Color, modifier: Modifier = Modifier) {
-    val cellPx = with(LocalDensity.current) { height.toPx() / 7f }
-    val cols = text.sumOf { (DOTS[it]?.first()?.length ?: 5) + 1 } - 1
-    val w = with(LocalDensity.current) { (cellPx * cols).toDp() }
-    val h = with(LocalDensity.current) { (cellPx * 7).toDp() }
-    val off = color.copy(alpha = 0.08f)
-    Canvas(modifier.size(w, h)) {
-        var x = 0
-        for (ch in text) {
-            val rows = DOTS[ch] ?: continue
-            val gw = rows.first().length
-            for (r in rows.indices) for (c in 0 until gw) {
-                val on = rows[r][c] == '#'
-                if (on || ch.isDigit()) {
-                    drawCircle(
-                        if (on) color else off, radius = cellPx * 0.42f,
-                        center = Offset((x + c) * cellPx + cellPx / 2, r * cellPx + cellPx / 2),
-                    )
-                }
-            }
-            x += gw + 1
-        }
-    }
-}
-
-/** Big number with a small unit: dot-matrix when the value is plain digits, text otherwise. */
-@Composable
-fun BigValue(value: String, unit: String = "", color: Color = Palette.Text, size: TextUnit = 34.sp) {
-    Row(verticalAlignment = Alignment.Bottom) {
-        if (dotsSupported(value)) {
-            DotText(value, (size.value * 0.78f).sp, color, Modifier.padding(bottom = 3.dp))
-        } else {
-            Text(value, color = color, fontSize = size, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-        }
-        if (unit.isNotEmpty()) Text(" $unit", color = Palette.Dim, fontSize = 13.sp, modifier = Modifier.padding(bottom = 2.dp))
-    }
-}
+fun MainAction(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) =
+    Pill(onClick, modifier.fillMaxWidth(), enabled, Wrist.light.accent, Wrist.light.onAccent, 56, 17, content)
 
 @Composable
-fun KeyValue(label: String, value: String, valueColor: Color = Palette.Text) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = Palette.Dim, fontSize = 14.sp)
-        Text(value, color = valueColor, fontSize = 14.sp)
-    }
-}
+fun QuietAction(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) =
+    Pill(onClick, modifier, enabled, Wrist.light.raised, Wrist.light.ink, 48, 15, content)
 
-// ---------------------------------------------------------------- menus and small pieces
-
-/** A round tinted badge holding one symbol (menu icons). */
 @Composable
-fun IconBadge(glyph: String, color: Color, size: androidx.compose.ui.unit.Dp = 38.dp) {
-    androidx.compose.foundation.layout.Box(
-        Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(color.copy(alpha = if (Palette.isDark) 0.22f else 0.12f)),
-        contentAlignment = Alignment.Center,
-    ) { Text(glyph, color = color, fontSize = (size.value * 0.45f).sp, fontWeight = FontWeight.Bold) }
-}
+fun WordAction(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) =
+    Pill(onClick, modifier, enabled, Color.Transparent, Wrist.light.accent, 48, 15, content)
 
-/** A titled group of menu rows on one card, separated by hairlines. */
-@Composable
-fun MenuGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionTitle(title, Modifier.padding(start = 6.dp, top = 6.dp))
-        val shape = RoundedCornerShape(24.dp)
-        Column(
-            Modifier.fillMaxWidth().clip(shape).background(Palette.Card)
-                .then(if (Palette.isDark) Modifier else Modifier.border(1.dp, Palette.Line, shape))
-                .padding(vertical = 4.dp),
-            content = content,
-        )
-    }
-}
-
-/** One row of a [MenuGroup]: badge, title, one-line summary, chevron. */
-@Composable
-fun MenuItem(glyph: String, color: Color, title: String, sub: String, last: Boolean = false, badge: String? = null, onClick: () -> Unit) {
-    Column {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconBadge(glyph, color)
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(title, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                Text(sub, color = Palette.Dim, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            badge?.let {
-                Text(
-                    it, color = Palette.OnAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.Accent).padding(horizontal = 7.dp, vertical = 2.dp),
-                )
-                androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
-            }
-            Text("›", color = Palette.Dim, fontSize = 22.sp)
-        }
-        if (!last) androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxWidth().padding(start = 64.dp).height(1.dp).background(Palette.Line),
-        )
-    }
-}
-
-/** Pill-shaped choice chip. */
+/** Small choice, filled when chosen. */
 @Composable
 fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Text(
-        text,
-        color = if (selected) Palette.OnAccent else Palette.Text,
-        fontSize = 13.sp,
-        modifier = modifier.clip(RoundedCornerShape(50))
-            .background(if (selected) Palette.Accent else Palette.CardHi)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
+    val c = Wrist.light
+    Box(
+        modifier.clip(RoundedCornerShape(50)).background(if (selected) c.ink else c.raised).clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        Alignment.Center,
+    ) { Text(text, color = if (selected) c.ground else c.ink, fontSize = 15.sp, lineHeight = 19.sp) }
 }
 
-/** Small explanatory text used under settings. */
-@Composable
-fun Hint(text: String, color: Color = Palette.Dim) = Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
+// ---------------------------------------------------------------- settings
 
-/** Faint dot grid, the Nothing look, drawn behind hero cards. */
-fun Modifier.dotGrid(color: Color, step: androidx.compose.ui.unit.Dp = 14.dp): Modifier = this.then(
-    Modifier.drawBehind {
-        val s = step.toPx()
-        var y = s / 2
-        while (y < size.height) {
-            var x = s / 2
-            while (x < size.width) { drawCircle(color, radius = 1.2f * density, center = Offset(x, y)); x += s }
-            y += s
+@Composable
+internal fun Toggle(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) = SwitchRow(title, sub, checked, onChange = onChange)
+
+@Composable
+internal fun Stepper(title: String, value: Int, unit: String, min: Int, max: Int, step: Int, offText: String? = null, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+            Aside(if (value == 0 && offText != null) offText else "$value $unit".trim())
         }
-    },
-)
+        MarkButton(Mark.Minus, "Less, $title", enabled = value > min) { onChange((value - step).coerceIn(min, max)) }
+        MarkButton(Mark.Plus, "More, $title", enabled = value < max) {
+            val start = if (value == 0 && offText != null) maxOf(min, when (unit) { "%" -> 90; else -> if (title.contains("High")) 120 else 40 }) else value + step
+            onChange(start.coerceIn(min, max))
+        }
+    }
+}
+
+/** One choice of several, as a full-width row. */
+@Composable
+internal fun ChoiceRow(text: String, chosen: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .then(Modifier.clickable(role = Role.RadioButton, onClick = onClick)).semantics { this.selected = chosen }
+            .heightIn(min = 52.dp).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.material3.RadioButton(chosen, null, Modifier.padding(end = 14.dp))
+        Text(text, fontSize = 16.sp, lineHeight = 21.sp)
+    }
+}

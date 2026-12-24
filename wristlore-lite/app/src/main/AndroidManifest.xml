@@ -10,8 +10,8 @@
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
     <queries><package android:name="com.nothing.smartcenter"/></queries>
-    <application android:label="Wristlore Lite" android:icon="@drawable/watch" android:allowBackup="false" android:dataExtractionRules="@xml/backup" android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+    <application android:label="Wristlore Lite" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:dataExtractionRules="@xml/backup" android:theme="@style/Wristlore">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds only: the screens with sample values, for screenshots. Touches no watch, file or health data. -->
+    <application>
+        <activity android:name=".ScreenPreview" android:exported="true" android:label="Wristlore screens"/>
+    </application>
+</manifest>

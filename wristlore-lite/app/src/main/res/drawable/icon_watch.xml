@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- the glass, with night inside, and the sun on its rim -->
+    <path android:fillColor="#44202C" android:pathData="M54,33a23,23 0 1,0 0,46a23,23 0 1,0 0,-46Z"/>
+    <path android:fillColor="#101A3E" android:pathData="M54,36.5a19.5,19.5 0 1,0 0,39a19.5,19.5 0 1,0 0,-39Z"/>
+    <path android:fillColor="#4A5C96" android:pathData="M35.2,61L44,52.5L51,59.5L60,49L72.8,61A19.5,19.5 0 0,1 35.2,61Z"/>
+    <path android:fillColor="#FFF3D6" android:pathData="M61,43.2h1.2v-1.2h1v1.2h1.2v1h-1.2v1.2h-1v-1.2h-1.2ZM50,46.4h0.9v-0.9h0.8v0.9h0.9v0.8h-0.9v0.9h-0.8v-0.9h-0.9Z"/>
+    <path android:fillColor="#55FFA733" android:pathData="M36,27a10.5,10.5 0 1,0 0,21a10.5,10.5 0 1,0 0,-21Z"/>
+    <path android:fillColor="#FFA733" android:pathData="M36,30.5a7,7 0 1,0 0,14a7,7 0 1,0 0,-14Z"/>
+</vector>

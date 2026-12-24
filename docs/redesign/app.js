@@ -19,6 +19,7 @@ const face=()=>FACES[Math.round(S.pos)];
 const world=()=>S.app==="lite"?face():S.state==="nokey"?"Fold":"ClaudeSun";
 const W=()=>S.small?320:390;
 
+document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(COLORS).filter(c=>c[1]).map(([k,c])=>`<filter id="tint-${k}" color-interpolation-filters="sRGB"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join("")}</svg>`);
 /* ---------- colour ---------- */
 function paint(){
   const a=lightOf(FACES[Math.floor(S.pos)]||"Fold",S.night), b=lightOf(FACES[Math.ceil(S.pos)]||"Fold",S.night), f=S.pos%1;
@@ -83,7 +84,7 @@ function lensHtml(n,on){
   if(!on||S.app!=="lite"||still||!ANIM.includes(n)) return png;
   const wx=n==="Nimbus"&&S.weather!=="Clear"?"-"+S.weather:"";
   const nights=n==="Pulse"?"":`<img class="n" src="${LITE}previews/${n}-night${wx}.gif" alt="">`;
-  const tint=TEMPLATES.includes(n)&&COLORS[S.tint]?["clock","clock-night"].map((f,i)=>`<img class="${i?"n":"d"} t" style="background:${COLORS[S.tint]};-webkit-mask:url(${LITE}${f}.png) 0/100%;mask:url(${LITE}${f}.png) 0/100%" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">`).join(""):"";
+  const tint=TEMPLATES.includes(n)&&COLORS[S.tint]?["clock","clock-night"].map((f,i)=>`<img class="${i?"n":"d"}" style="filter:url(#tint-${S.tint})" src="${LITE}${f}.png" alt="">`).join(""):"";
   return png+`<img class="day" src="${LITE}previews/${n}${wx}.gif" alt="">`+nights+tint;
 }
 let lensKey="";

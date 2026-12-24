@@ -21,10 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -37,12 +34,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.daneshselwal.cmfcompanion.phone.NotifyListener
+import io.github.daneshselwal.wristlore.design.Aside
+import io.github.daneshselwal.wristlore.design.Figure
+import io.github.daneshselwal.wristlore.design.Glyph
+import io.github.daneshselwal.wristlore.design.MainButton
+import io.github.daneshselwal.wristlore.design.Mark
+import io.github.daneshselwal.wristlore.design.QuietButton
+import io.github.daneshselwal.wristlore.design.Say
+import io.github.daneshselwal.wristlore.design.StepsList
+import io.github.daneshselwal.wristlore.design.Wrist
 
 /** What the app needs from Android, and how to check each one. */
 object Perms {
@@ -87,12 +91,9 @@ fun SetupScreen(onDone: () -> Unit) {
     val battery = Perms.unrestrictedBattery(ctx)
     val loc = Perms.location(ctx)
 
-    ScreenColumn {
-        Text("Set up", fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
-        Text(
-            "Android blocks a few things until you allow them. Go down the list; each one turns into a tick.",
-            color = Palette.Dim, fontSize = 14.sp,
-        )
+    val done = bt && post && access && battery
+    Screen("Set up") {
+        Say(if (done) "Everything the watch needs is allowed." else "Android blocks a few things until you allow them. Go down the list. Each one turns into a tick.")
         Step(1, "Nearby devices", "Find and talk to the watch over Bluetooth.", bt) {
             multi.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT))
         }
@@ -102,21 +103,13 @@ fun SetupScreen(onDone: () -> Unit) {
         Step(
             3, "Notification access",
             "Lets the app copy your WhatsApp, SMS, call and other alerts to the watch, and control music. " +
-                "Find \"Everything X\" in the list and switch it on.",
+                "Find Everything X in the list and switch it on.",
             access,
             extra = {
-                Panel {
-                    Text("Switch greyed out, or \"Restricted setting\"?", fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                    Text(
-                        "Android does this for apps installed from a file. Fix it once:\n" +
-                            "1. Tap \"Open app info\" below.\n" +
-                            "2. Tap ⋮ (top right) → \"Allow restricted settings\" and confirm.\n" +
-                            "3. Come back and tap \"Allow\" on this step again.",
-                        color = Palette.Dim, fontSize = 13.sp,
-                    )
-                    OutlinedButton(onClick = {
-                        ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
-                    }) { Text("Open app info") }
+                Aside("Switch greyed out, or “Restricted setting”? Android does this for apps installed from a file. Fix it once:")
+                StepsList(listOf("Tap Open App info below.", "Tap ⋮ at the top right, then Allow restricted settings, and confirm.", "Come back and tap Allow on this step again."))
+                QuietButton("Open App info", mark = Mark.Open) {
+                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
                 }
             },
         ) { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
@@ -129,15 +122,13 @@ fun SetupScreen(onDone: () -> Unit) {
             val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
             runCatching { ctx.startActivity(i) }.onFailure { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         }
-        Step(5, "Location (optional)", "Only for weather on the watch. Your rough area, never stored.", loc, optional = true) {
+        Step(5, "Location, if you like", "Only for weather on the watch. Your rough area, never stored.", loc, optional = true) {
             multi.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
         }
-        val done = bt && post && access && battery
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(if (done) "All set" else "Skip for now") }
-        Text(
+        if (done) MainButton("Done", onClick = onDone) else QuietButton("Skip for now", Modifier.fillMaxWidth(), onClick = onDone)
+        Aside(
             "Your watch key is stored encrypted with Android Keystore, the watch link is AES-encrypted, " +
                 "and your health data never leaves the phone unless you share it.",
-            color = Palette.Dim, fontSize = 12.sp,
         )
     }
 }
@@ -147,31 +138,21 @@ private fun Step(
     n: Int, title: String, body: String, ok: Boolean, optional: Boolean = false,
     extra: (@Composable () -> Unit)? = null, onAllow: () -> Unit,
 ) {
-    Panel {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(30.dp).clip(CircleShape).background(if (ok) Palette.Steps else Palette.CardHi),
-                contentAlignment = Alignment.Center,
-            ) { Text(if (ok) "✓" else "$n", color = if (ok) Palette.OnAccent else Palette.Text, fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(if (ok) "Allowed" else if (optional) "Optional" else "Needed", color = if (ok) Palette.Steps else Palette.Dim, fontSize = 12.sp)
+    val c = Wrist.light
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(if (ok) c.accent else c.raised), contentAlignment = Alignment.Center) {
+            if (ok) Glyph(Mark.Check, 22.dp, c.onAccent) else Figure("$n", 22.sp)
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            Column {
+                Text(title, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 21.sp)
+                Aside(if (ok) "Allowed" else body)
             }
-            if (!ok) Button(onClick = onAllow) { Text("Allow") }
+            if (!ok) {
+                QuietButton("Allow", onClick = onAllow)
+                extra?.invoke()
+            }
         }
-        if (!ok) {
-            Text(body, color = Palette.Dim, fontSize = 13.sp)
-            extra?.invoke()
-        }
-    }
-}
-
-@Composable
-fun SetupBanner(onOpen: () -> Unit) {
-    Panel {
-        Text("Finish setup", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        Text("Notifications or background running are not allowed yet, so the watch won't get your alerts.", color = Palette.Dim, fontSize = 13.sp)
-        TextButton(onClick = onOpen) { Text("Open setup") }
     }
 }

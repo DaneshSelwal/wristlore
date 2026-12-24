@@ -12,7 +12,7 @@ const DETAIL={Nine:"A cat turns to see who’s there.",Fold:"A paper boat folds 
 const WEATHER={Clear:"sun",Clouds:"cloud",Wind:"wind",Rain:"rain",Snow:"snow",Ice:"ice",Fog:"fog",Storm:"storm",Partly:"partly"};
 const COLORS={Original:null,Peach:"#ffab83",Mint:"#8cffe4",Gold:"#ffda72",Pearl:"#fff6ed"};
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S={app:"lite",tab:"faces",page:null,pos:0,night:0,turned:false,weather:"Clear",tint:"Original",state:"ready",sheet:null,pct:0,msg:"",
+const S={app:"lite",tab:"faces",page:null,pos:0,phase:0,get night(){const m=this.phase%2;return m<=1?m:2-m},set night(v){this.phase=v},turned:false,weather:"Clear",tint:"Original",state:"ready",sheet:null,pct:0,msg:"",
   photoNight:false,report:"empty",range:"7 days",span:"Day",small:false,big:false,toggles:{}};
 const $=q=>document.querySelector(q), phone=$("#phone"), scroll=$("#scroll");
 const face=()=>FACES[Math.round(S.pos)];
@@ -47,7 +47,7 @@ function drawScene(){
     }
     g.globalAlpha=base;
     if(kind!=="strip"){
-      const O=geo.orbit, ang=kind==="arc"?Math.PI+Math.PI*geo.progress:(-135+180*S.night)*Math.PI/180;
+      const O=geo.orbit, ang=kind==="arc"?Math.PI+Math.PI*geo.progress:(-135+180*S.phase)*Math.PI/180;
       g.strokeStyle=css(c.ink); g.globalAlpha=base*.24; g.lineWidth=kind==="arc"?6:1.2; g.lineCap="round";
       g.beginPath(); kind==="arc"?g.arc(cx,cy,O,Math.PI,2*Math.PI):g.arc(cx,cy,O,0,7); g.stroke(); g.globalAlpha=base;
       if(kind==="arc"){g.strokeStyle=css(c.accent);g.beginPath();g.arc(cx,cy,O,Math.PI,ang);g.stroke();
@@ -98,7 +98,7 @@ function placeLenses(){
   for(const el of box.children){const o=kind==="gallery"?el.dataset.i-S.pos:0, k=1-.36*Math.min(1,Math.abs(o)), x=cx+o*(R*1.62+w*.055), y=cy+Math.abs(o)*14;
     el.style.transform=`translate(${x-R}px,${y-R}px) scale(${k})`; el.style.zIndex=Math.abs(o)<.5?2:1;}
   box.querySelectorAll("img.n").forEach(e=>e.style.opacity=S.night); box.querySelectorAll("img.d").forEach(e=>e.style.opacity=1-S.night);
-  const a=(-135+180*S.night+(S.night>.5?180:0))*Math.PI/180, b=$("#body");
+  const a=-135*Math.PI/180, b=$("#body");
   if(b){b.style.left=cx+orbit*Math.cos(a)+"px";b.style.top=cy+orbit*Math.sin(a)+"px";b.setAttribute("aria-checked",S.night>.5)}
 }
 const ring=(pct,label)=>{const r=geo.R+3,c=2*Math.PI*r;return `<svg class="ring" role="progressbar" aria-label="${label}" aria-valuenow="${pct}" style="left:${geo.cx-r-6}px;top:${geo.cy-r-6}px" width="${2*r+12}" height="${2*r+12}"><circle cx="${r+6}" cy="${r+6}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*pct/100} ${c}" transform="rotate(-90 ${r+6} ${r+6})"/></svg>`};
@@ -186,7 +186,7 @@ function render(keep){
   $("#nav").innerHTML=NAV[S.app].map(([k,l,i])=>`<button data-tab="${k}" ${S.tab===k?`aria-current="page"`:""}><span>${icon(i)}</span>${l}</button>`).join("");
   $("#sheet").classList.toggle("on",!!S.sheet); $("#scrim").classList.toggle("on",!!S.sheet); if(S.sheet) $("#sheet>div").innerHTML=sheets[S.sheet]();
   phone.classList.toggle("small",S.small); phone.classList.toggle("big",S.big);
-  document.querySelectorAll("#desk [data-opt]").forEach(b=>{const [k,v]=b.dataset.opt.split(":");b.setAttribute("aria-pressed",String(S[k])===v)});
+  document.querySelectorAll("#desk [data-opt]").forEach(b=>{const [k,v]=b.dataset.opt.split(":");b.setAttribute("aria-pressed",String(k==="night"?Math.round(S.night):S[k])===v)});
   scroll.scrollTop=keep?y:0; frame(); bindStage();
 }
 function frame(){paint();drawScene();placeLenses()}
@@ -194,15 +194,16 @@ let anim;
 function to(prop,target,ms,done){cancelAnimationFrame(anim);const from=S[prop],t0=performance.now();if(still||!ms||document.hidden){S[prop]=target;frame();done&&done();return}
   (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/ms)),e=1-(1-k)**3;S[prop]=from+(target-from)*e;frame();k<1?anim=requestAnimationFrame(step):done&&done()})(t0)}
 const settle=()=>render(true);
+const turnTo=night=>{const now=Math.round(S.phase);S.turned=true;to("phase",(now%2===1)===night?now:now+1,700,settle)};
 function go(i){S.tint="Original";S.weather="Clear";S.msg="";to("pos",Math.max(0,Math.min(FACES.length-1,i)),420,settle)}
 function bindStage(){
   const st=$(".stage"), body=$("#body");
   if(body){let drag=null;
-    body.onpointerdown=e=>{e.stopPropagation();body.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:false,from:S.night}};
+    body.onpointerdown=e=>{e.stopPropagation();body.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:false,start:Math.round(S.phase),turned:0}};
     body.onpointermove=e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;
-      const b=st.getBoundingClientRect();let a=Math.atan2(e.clientY-b.top-geo.cy,e.clientX-b.left-geo.cx)*180/Math.PI+135;a=(a+360)%360;if(drag.from>.5){a=a>270?180+(a-360):180+a}else if(a>270)a=0;S.night=Math.max(0,Math.min(1,a/180));frame()};
-    body.onpointerup=()=>{if(!drag)return;const n=drag.moved?(drag.from>.5?S.night>.75:S.night>.25):drag.from<.5;drag=null;S.turned=true;to("night",n?1:0,700,settle)};
-    body.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();S.turned=true;to("night",S.night>.5?0:1,700,()=>{settle();$("#body").focus()})}};
+      const b=st.getBoundingClientRect();const a=(Math.atan2(e.clientY-b.top-geo.cy,e.clientX-b.left-geo.cx)*180/Math.PI+135+720)%360;drag.turned=a>270?0:Math.min(1,a/180);S.phase=drag.start+drag.turned;frame()};
+    body.onpointerup=()=>{if(!drag)return;const go=!drag.moved||drag.turned>.25,t=drag.start+(go?1:0);drag=null;S.turned=true;to("phase",t,700,settle)};
+    body.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();turnTo(S.night<=.5);$("#body").focus()}};
   }
   if(geo.kind==="gallery"){let d=null;st.onpointerdown=e=>{d={x:e.clientX,p:S.pos}};st.onpointermove=e=>{if(!d||Math.abs(e.clientX-d.x)<5)return;S.pos=Math.max(0,Math.min(FACES.length-1,d.p-(e.clientX-d.x)/(geo.R*1.62+geo.w*.055)));frame()};
     st.onpointerup=st.onpointerleave=e=>{if(!d)return;const dx=e.clientX-d.x,p=Math.round(d.p);d=null;if(Math.abs(dx)>40)go(p-Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx)/geo.w)));else if(S.pos!==p)go(p);else if(e.type==="pointerup"&&!e.target.closest("button")){const x=e.clientX-st.getBoundingClientRect().left;if(x<geo.cx-geo.R)go(p-1);if(x>geo.cx+geo.R)go(p+1)}}}
@@ -211,7 +212,7 @@ addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(S.app==="l
 document.addEventListener("click",e=>{
   if(e.target.id==="scrim"){S.sheet=null;return render(true)}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.opt){const [k,v]=d.opt.split(":");if(k==="night"){return to("night",+v,700,settle)}S[k]=v==="true"?true:v==="false"?false:v;if(k==="app"){S.tab=v==="lite"?"faces":"watch";S.page=null;S.state="ready"}S.msg="";S.pct=0;S.sheet=null;return render(k!=="app")}
+  if(d.opt){const [k,v]=d.opt.split(":");if(k==="night"){return turnTo(v==="1")}S[k]=v==="true"?true:v==="false"?false:v;if(k==="app"){S.tab=v==="lite"?"faces":"watch";S.page=null;S.state="ready"}S.msg="";S.pct=0;S.sheet=null;return render(k!=="app")}
   if(d.tab){S.tab=d.tab;S.page=null;S.msg="";return render()}
   if(d.go){NAV[S.app].some(x=>x[0]===d.go)?(S.tab=d.go,S.page=null):S.page=d.go;S.msg="";return render()}
   if(d.set){const [k,v]=d.set.split(":");S[k]=v;render(true);if(k==="report"&&v==="loading")setTimeout(()=>{if(S.report==="loading"){S.report="ready";render(true)}},1700);return}

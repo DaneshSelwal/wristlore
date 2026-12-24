@@ -16,7 +16,7 @@ const S={app:"lite",tab:"faces",page:null,pos:0,phase:0,get night(){const m=this
   photoNight:false,report:"empty",range:"7 days",span:"Day",small:false,big:false,toggles:{}};
 const $=q=>document.querySelector(q), phone=$("#phone"), scroll=$("#scroll");
 const face=()=>FACES[Math.round(S.pos)];
-const world=()=>S.app==="lite"?face():S.state==="off"?"Fold":"ClaudeSun";
+const world=()=>S.app==="lite"?face():S.state==="nokey"?"Fold":"ClaudeSun";
 const W=()=>S.small?320:390;
 
 /* ---------- colour ---------- */
@@ -77,6 +77,7 @@ function stage(kind,extra={}){
 }
 function lensHtml(n,on){
   if(n==="Custom") return `<div class="blank">No picture in this file</div>`;
+  if(S.app==="main"&&S.state==="nokey") return `<div class="blank" style="font:700 calc(56px*var(--s))/1 var(--display);color:#7E8790">--:--</div>`;
   const root=S.app==="lite"?LITE:MAIN;
   const png=`<img src="${root}faces/${n}.png" alt="${title(n)}">`;
   if(!on||S.app!=="lite"||still||!ANIM.includes(n)) return png;
@@ -147,7 +148,7 @@ const main={
   watch(){
     if(S.state==="nokey") return stage("single")+`<div class="ground stack"><h2>Connect your watch</h2><p>Your CMF Watch Pro 2 needs to be unbound first. It shows a QR code when it is.</p>${["In Bluetooth settings, forget “CMF Watch Pro 2” if it is listed.","Wake the watch and hold it next to the phone.","Tap Connect, then confirm on the watch."].map((t,i)=>`<div class="row" style="min-height:48px"><span class="val" style="width:24px">${i+1}</span><span class="say">${t}</span></div>`).join("")}<button class="cta">Connect watch</button></div>`;
     const off=S.state==="off";
-    return stage("single",{html:`<div class="top"><span class="word">Wristlore</span></div>`})+(off?"":`<div id="r"></div>`)+`<div class="ground stack"><div class="stack" style="gap:6px"><h2>CMF Watch Pro 2</h2><p>${off?"Not connected. Last seen today at 08:12, with 61% battery.":"Connected, 72% battery. Synced 4 minutes ago."}</p></div>
+    return stage("single",{html:`<div class="top"><span class="word">Everything X</span></div>`})+(off?"":`<div id="r"></div>`)+`<div class="ground stack"><div class="stack" style="gap:6px"><h2>CMF Watch Pro 2</h2><p>${off?"Not connected. Last seen today at 08:12, with 61% battery.":"Connected, 72% battery. Synced 4 minutes ago."}</p></div>
     ${off?`<button class="cta">Sync now</button>${note("Close Nothing X if it is open. The watch talks to one app at a time.")}`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="quiet">${icon("find",20)}Find watch</button>${off?"":`<button class="quiet">${icon("sync",20)}Sync now</button>`}<button class="quiet">${icon("report",20)}Watch report</button></div>
     ${toggle("stay","Stay connected","For notifications, music and finding your phone")}

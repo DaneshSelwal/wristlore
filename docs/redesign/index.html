@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wristlore redesign preview</title>
+<link rel="stylesheet" href="app.css">
+<aside id="desk">
+  <h1>Wristlore, redesigned</h1>
+  <p>Swipe the watch to change worlds. Drag the sun around the watch, or tap it, to bring on the night.</p>
+  <fieldset><legend>App</legend><button data-opt="app:lite">Wristlore Lite</button><button data-opt="app:main">Main app</button></fieldset>
+  <fieldset><legend>Situation</legend><button data-opt="state:ready">Ready</button><button data-opt="state:nokey">Not set up</button><button data-opt="state:off">Not connected</button></fieldset>
+  <fieldset><legend>Lite health report</legend><button data-opt="report:empty">Empty</button><button data-opt="report:loading">Loading</button><button data-opt="report:error">Error</button><button data-opt="report:ready">Read</button></fieldset>
+  <fieldset><legend>Light</legend><button data-opt="night:0">Day</button><button data-opt="night:1">Night</button></fieldset>
+  <fieldset><legend>Phone</legend><button data-opt="small:false">Regular</button><button data-opt="small:true">Small</button><button data-opt="big:true">Large text</button><button data-opt="big:false">Normal text</button></fieldset>
+  <p>All readings are samples. This page never contacts a watch.</p>
+</aside>
+<main id="phone" aria-label="Phone preview">
+  <div id="scroll"></div>
+  <nav id="nav" aria-label="Main"></nav>
+  <div id="scrim"></div>
+  <section id="sheet" role="dialog" aria-modal="true"><div></div></section>
+</main>
+<script src="worlds.js"></script><script src="icons.js"></script><script src="app.js"></script>
+</html>

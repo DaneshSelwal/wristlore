@@ -40,9 +40,11 @@ import androidx.compose.ui.unit.sp
 import io.github.daneshselwal.cmfcompanion.R
 import io.github.daneshselwal.cmfcompanion.ai.VoiceToClaudeActivity
 import io.github.daneshselwal.cmfcompanion.protocol.Features
+import io.github.daneshselwal.cmfcompanion.records.Workouts
 import io.github.daneshselwal.cmfcompanion.sync.WatchLink
 import io.github.daneshselwal.wristlore.design.AtCenter
 import io.github.daneshselwal.wristlore.design.Disc
+import io.github.daneshselwal.wristlore.design.Display
 import io.github.daneshselwal.wristlore.design.Figure
 import io.github.daneshselwal.wristlore.design.Lens
 import io.github.daneshselwal.wristlore.design.LineRow
@@ -57,6 +59,7 @@ import io.github.daneshselwal.wristlore.design.StepsList
 import io.github.daneshselwal.wristlore.design.SunSwitch
 import io.github.daneshselwal.wristlore.design.Title
 import io.github.daneshselwal.wristlore.design.TopLine
+import io.github.daneshselwal.wristlore.design.World
 import io.github.daneshselwal.wristlore.design.WorldPage
 import io.github.daneshselwal.wristlore.design.Wrist
 import io.github.daneshselwal.wristlore.design.turnsTheSun
@@ -83,7 +86,7 @@ enum class Page(val title: String, val label: String, val mark: Mark) {
     ALARMS("Alarms", "Alarms", Mark.Alarm),
     TODO("To-do", "To-do", Mark.Todo),
     WEATHER("Weather", "Weather", Mark.Cloud),
-    WALLPAPER("Face from a photo", "Photo", Mark.Photo),
+    WALLPAPER("Wallpaper", "Wallpaper", Mark.Photo),
     PROFILE("Body details", "Body details", Mark.Person),
     CLAUDE("Claude", "Claude", Mark.Spark),
     APPEARANCE("Appearance", "Appearance", Mark.Sun),

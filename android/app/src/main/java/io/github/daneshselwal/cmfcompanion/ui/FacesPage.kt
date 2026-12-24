@@ -3,8 +3,22 @@ package io.github.daneshselwal.cmfcompanion.ui
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -12,21 +26,34 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.daneshselwal.cmfcompanion.protocol.Features
 import io.github.daneshselwal.cmfcompanion.sync.WatchLink
+import io.github.daneshselwal.wristlore.design.Aside
+import io.github.daneshselwal.wristlore.design.Glyph
 import io.github.daneshselwal.wristlore.design.Heading
 import io.github.daneshselwal.wristlore.design.HorizonSheet
+import io.github.daneshselwal.wristlore.design.LineRow
 import io.github.daneshselwal.wristlore.design.MainButton
+import io.github.daneshselwal.wristlore.design.Mark
 import io.github.daneshselwal.wristlore.design.Note
 import io.github.daneshselwal.wristlore.design.QuietButton
 import io.github.daneshselwal.wristlore.design.Say
 import io.github.daneshselwal.wristlore.design.Title
+import io.github.daneshselwal.wristlore.design.Wrist
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -114,7 +141,7 @@ fun FacesContent(
         val f = onWatch[i]
         FaceCell(shownName(f.name), f.picture, f.current, true, m, if (f.current) "Showing now" else null) { openOnWatch(i) }
     }
-    LineRow("Make one from a photo", "Crop it round and send it to the watch", Mark.Photo, onClick = onPhoto)
+    LineRow("Wallpaper", "Turn a photo into a face", Mark.Photo, onClick = onPhoto)
     Section("Ready to install") {
         Cells(bundled.size + 1) { i, m ->
             val f = bundled.getOrNull(i)

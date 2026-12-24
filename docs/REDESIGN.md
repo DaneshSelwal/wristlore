@@ -159,8 +159,8 @@ headings on the Watch tab, one tap away.
 | Heart, oxygen, stress | average, chart, highest and lowest, time in each zone | "No readings in this period." | | |
 | Sleep | time asleep, stages, share of each stage, goal | "No sleep recorded in this period." | | |
 | Activity, workouts | totals against goals, list, route, zones | how to record one | | |
-| Faces | on your watch, make one from a photo, ready to install, order | "The list arrives when the watch connects." | rim progress and percentage | reason in words |
-| Photo face | crop with zoom and position in the lens | Claude Sun 6 | "Preparing" | reason in words; nothing sent |
+| Faces | on your watch, wallpaper, ready to install, order | "The list arrives when the watch connects." | rim progress and percentage | reason in words |
+| Wallpaper | crop with zoom and position in the lens | Claude Sun 6 | "Preparing" | reason in words; nothing sent |
 | Set up | five permissions, each turns into a tick | | | help for "Restricted setting" |
 | Settings pages | rows and switches under a short sky | "Not read yet. Connect the watch and tap Refresh." | "Working" | status line in words |
 

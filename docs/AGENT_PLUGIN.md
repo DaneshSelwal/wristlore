@@ -7,8 +7,8 @@ A successful transfer says nothing about stability.
 
 ## Architecture and installation
 
-Use the existing Everything X app on Android 13+. Open Watch → Device settings →
-Wallpaper with the watch already connected. Pick a photo, review an agent image,
+Use the existing Everything X app on Android 13+. Open Faces → Wallpaper
+with the watch already connected. Pick a photo, review an agent image,
 or choose Claude Sun 6. Check the round preview and confirm on the phone.
 The gallery needs a free slot. No automatic deletion, retries or connection.
 The app serializes transfers with WatchLink and uses the existing face checks,

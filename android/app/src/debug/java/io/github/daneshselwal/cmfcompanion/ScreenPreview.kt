@@ -21,7 +21,6 @@ import io.github.daneshselwal.cmfcompanion.protocol.WatchAlarm
 import io.github.daneshselwal.cmfcompanion.ui.*
 import io.github.daneshselwal.wristlore.design.*
 import kotlin.math.sin
-import kotlinx.coroutines.flow.map
 
 /** adb shell am start -n …/.ScreenPreview --es show health --ez night true. Invented values only. */
 class ScreenPreview : ComponentActivity() {

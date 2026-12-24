@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import io.github.daneshselwal.cmfcompanion.ai.ClaudeLink
 import io.github.daneshselwal.wristlore.design.Aside
 import io.github.daneshselwal.wristlore.design.Fact
 import io.github.daneshselwal.wristlore.design.Say
+import java.net.URL
 import java.text.DateFormat
 import java.util.Date
 

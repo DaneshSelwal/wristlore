@@ -39,6 +39,7 @@ import io.github.daneshselwal.wristlore.design.Lens
 import io.github.daneshselwal.wristlore.design.MainButton
 import io.github.daneshselwal.wristlore.design.Mark
 import io.github.daneshselwal.wristlore.design.Note
+import io.github.daneshselwal.wristlore.design.Pick
 import io.github.daneshselwal.wristlore.design.QuietButton
 import io.github.daneshselwal.wristlore.design.Say
 import io.github.daneshselwal.wristlore.design.Title

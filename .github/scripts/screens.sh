@@ -53,17 +53,15 @@ if [ "$1" = wristlore-lite ]; then
 else
   main=io.github.daneshselwal.cmfcompanion
   opens $main
-  if adb shell dumpsys package $main | grep -q ScreenPreview; then
-    for s in $(cat .github/scripts/main-screens.txt); do
-      shot "main-$s" $main --es show "$s"
-    done
-    for s in watch health heart sleep notifications; do shot "main-$s-night" $main --es show $s --ez night true; done
-    adb shell wm size 720x1280; adb shell wm density 360
-    for s in watch health faces alarms; do shot "main-small-$s" $main --es show $s; done
-    adb shell settings put system font_scale 1.5
-    for s in watch health notifications; do shot "main-small-large-text-$s" $main --es show $s; done
-    adb shell settings put system font_scale 1.0
-    adb shell wm size reset; adb shell wm density reset
-  fi
+  for s in $(cat .github/scripts/main-screens.txt); do
+    shot "main-$s" $main --es show "$s"
+  done
+  for s in watch health heart sleep notifications; do shot "main-$s-night" $main --es show $s --ez night true; done
+  adb shell wm size 720x1280; adb shell wm density 360
+  for s in watch health faces alarms; do shot "main-small-$s" $main --es show $s; done
+  adb shell settings put system font_scale 1.5
+  for s in watch health notifications; do shot "main-small-large-text-$s" $main --es show $s; done
+  adb shell settings put system font_scale 1.0
+  adb shell wm size reset; adb shell wm density reset
 fi
 exit $((fails > 0))

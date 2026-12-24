@@ -78,7 +78,7 @@ private fun agoText(sec: Long): String {
 }
 
 @Composable
-private fun Unknown() = Say("Not read yet. Connect the watch and tap Refresh.")
+private fun Unknown() = Say("Connect the watch and tap Refresh to see this.")
 
 // ---------------------------------------------------------------- sleep & do not disturb
 

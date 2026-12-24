@@ -162,7 +162,7 @@ headings on the Watch tab, one tap away.
 | Faces | on your watch, wallpaper, ready to install, order | "The list arrives when the watch connects." | rim progress and percentage | reason in words |
 | Wallpaper | crop with zoom and position in the lens | Claude Sun 6 | "Preparing" | reason in words; nothing sent |
 | Set up | five permissions, each turns into a tick | | | help for "Restricted setting" |
-| Settings pages | rows and switches under a short sky | "Not read yet. Connect the watch and tap Refresh." | "Working" | status line in words |
+| Settings pages | rows and switches under a short sky | "Connect the watch and tap Refresh to see this." | "Working" | status line in words |
 
 ## Accessibility
 

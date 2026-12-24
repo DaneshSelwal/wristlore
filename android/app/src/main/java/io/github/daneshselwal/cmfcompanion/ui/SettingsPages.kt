@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +49,7 @@ import io.github.daneshselwal.cmfcompanion.phone.WeatherFetcher
 import io.github.daneshselwal.cmfcompanion.protocol.WatchAlarm
 import io.github.daneshselwal.cmfcompanion.protocol.WatchContact
 import io.github.daneshselwal.cmfcompanion.sync.ExtrasSync
+import io.github.daneshselwal.cmfcompanion.sync.HealthConnectImport
 import io.github.daneshselwal.cmfcompanion.sync.WatchLink
 import io.github.daneshselwal.wristlore.design.Aside
 import io.github.daneshselwal.wristlore.design.Fact

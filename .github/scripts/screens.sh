@@ -3,11 +3,14 @@
 set -u
 mkdir -p screens
 fails=0
+count=0
+part=${2:-0}   # two emulators share the list: one takes the even pictures, one the odd
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put system screen_off_timeout 1800000
 
 shot() { # name, package, extras...
   local name=$1 pkg=$2; shift 2
+  count=$((count+1)); [ $((count % 2)) = "$part" ] || return 0
   adb logcat -c
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/.ScreenPreview" "$@" > /dev/null

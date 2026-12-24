@@ -1,6 +1,5 @@
 package io.github.daneshselwal.cmfcompanion
 
-import androidx.compose.runtime.key
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -22,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope

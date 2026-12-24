@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.daneshselwal.cmfcompanion.data.GpsRow
 import io.github.daneshselwal.cmfcompanion.data.HeartRateRow
 import io.github.daneshselwal.cmfcompanion.data.SleepStageRow

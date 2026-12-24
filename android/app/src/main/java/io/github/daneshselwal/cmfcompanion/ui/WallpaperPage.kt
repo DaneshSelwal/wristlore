@@ -28,6 +28,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.daneshselwal.cmfcompanion.WallpaperInbox
 import io.github.daneshselwal.cmfcompanion.protocol.WallpaperFace
 import io.github.daneshselwal.cmfcompanion.wallpaperInbox

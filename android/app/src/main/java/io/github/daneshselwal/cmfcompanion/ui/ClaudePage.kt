@@ -1,6 +1,5 @@
 package io.github.daneshselwal.cmfcompanion.ui
 
-import java.text.DateFormat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -22,10 +21,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import io.github.daneshselwal.cmfcompanion.ai.ClaudeLink
 import io.github.daneshselwal.wristlore.design.Aside
 import io.github.daneshselwal.wristlore.design.Fact
 import io.github.daneshselwal.wristlore.design.Say
+import java.text.DateFormat
 import java.util.Date
 
 @Composable

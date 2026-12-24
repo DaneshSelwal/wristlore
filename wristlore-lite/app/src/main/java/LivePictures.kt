@@ -15,9 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
@@ -50,7 +54,8 @@ private fun AssetManager.picture(path: String, sample: Int): ImageBitmap? = stil
 @Composable
 fun Still(path: String, modifier: Modifier = Modifier, sample: Int = 1, filter: ColorFilter? = null, description: String? = null) {
     val assets = LocalContext.current.assets
-    val picture by produceState(stills.get("$path/$sample"), path, sample) { value = withContext(Dispatchers.IO) { assets.picture(path, sample) } }
+    var picture by remember(path, sample) { mutableStateOf(stills.get("$path/$sample")) }
+    LaunchedEffect(path, sample) { if (picture == null) picture = withContext(Dispatchers.IO) { assets.picture(path, sample) } }
     picture?.let { Image(it, description, modifier, contentScale = ContentScale.Crop, colorFilter = filter) }
 }
 

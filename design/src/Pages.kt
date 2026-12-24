@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -88,7 +89,7 @@ fun StripPage(
 ) = MeasuredStage { width, _, inset ->
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val style = TextStyle(fontFamily = Display, fontSize = 38.sp, lineHeight = 38.sp)
+    val style = TextStyle(fontFamily = Display, fontSize = 38.sp, lineHeight = 38.sp, letterSpacing = (-.4).sp, lineBreak = LineBreak.Heading)
     val room = with(density) { (width - 48.dp).roundToPx() }
     val tall = with(density) { measurer.measure(title, style, constraints = Constraints(maxWidth = room)).size.height.toDp() }
     val top = if (onBack != null) 48.dp else 20.dp

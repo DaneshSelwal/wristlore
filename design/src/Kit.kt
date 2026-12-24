@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -132,7 +133,7 @@ fun stillPictures(): Boolean {
 
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier, size: TextUnit = 44.sp, color: Color = Wrist.light.ink) =
-    Text(text, modifier.semantics { heading() }, color = color, style = TextStyle(fontFamily = Display, fontSize = size, lineHeight = size, letterSpacing = (-.4).sp))
+    Text(text, modifier.semantics { heading() }, color = color, style = TextStyle(fontFamily = Display, fontSize = size, lineHeight = size, letterSpacing = (-.4).sp, lineBreak = LineBreak.Heading))
 
 @Composable
 fun Heading(text: String, modifier: Modifier = Modifier) =

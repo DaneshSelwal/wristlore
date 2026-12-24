@@ -139,7 +139,7 @@ fun TodayContent(s: TodayState, onConnect: () -> Unit, onSetup: () -> Unit, open
     val part = if (s.goal > 0) s.steps / s.goal.toFloat() else 0f
     WorldPage(shape, LocalDaylight.current, { world }, progress = { part }, sky = {
         Column(
-            Modifier.align(Alignment.TopCenter).offset(y = shape.centerY - 74.dp)
+            Modifier.align(Alignment.TopCenter).offset(y = shape.centerY - (if (width < 350.dp) 84.dp else 96.dp))
                 .clickable(role = Role.Button, onClickLabel = "See activity") { open("activity") }
                 .semantics(mergeDescendants = true) { contentDescription = "${s.steps} of ${s.goal} steps" },
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -100,7 +100,7 @@ internal fun FacesScreen(
             Title(titleOf(name, state))
             Say(when {
                 name == CUSTOM -> "A face from your own file."
-                animated -> Gallery.detail(name)
+                animated -> Gallery.detail(name).replace(" · ", ". ")
                 else -> "A still face. It looks the same day and night."
             })
             if (state.hint && animated && name != "Pulse")

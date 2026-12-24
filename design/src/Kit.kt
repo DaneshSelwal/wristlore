@@ -61,12 +61,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -152,11 +154,9 @@ fun Aside(text: String, modifier: Modifier = Modifier, color: Color = Wrist.ligh
 
 @Composable
 fun Glyph(mark: Mark, size: Dp = 24.dp, color: Color = LocalContentColor.current, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(size)) {
-        scale(this.size.width / 24f, Offset.Zero) {
-            drawPath(mark.path, color, style = Stroke(1.7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
-    }
+    val unit = with(LocalDensity.current) { size.toPx() / 24f }
+    val path = remember(mark, unit) { Path().apply { addPath(mark.path); transform(Matrix().apply { scale(unit, unit) }) } }
+    Canvas(modifier.size(size)) { drawPath(path, color, style = Stroke(1.7f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
 
 @Composable

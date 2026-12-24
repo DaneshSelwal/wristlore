@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -116,7 +117,7 @@ fun Sky(
     shape: StageShape, daylight: Daylight, worldAt: (Int) -> World,
     position: () -> Float = { 0f }, progress: () -> Float = { 0f }, modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier.size(shape.width, shape.height)) {
+    Canvas(modifier.size(shape.width, shape.height).clipToBounds()) {
         val p = position()
         val left = floor(p).toInt()
         val right = ceil(p).toInt()

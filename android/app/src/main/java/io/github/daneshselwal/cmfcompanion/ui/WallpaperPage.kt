@@ -11,22 +11,36 @@ import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.daneshselwal.cmfcompanion.WallpaperInbox
-import io.github.daneshselwal.cmfcompanion.wallpaperInbox
 import io.github.daneshselwal.cmfcompanion.protocol.WallpaperFace
+import io.github.daneshselwal.cmfcompanion.wallpaperInbox
+import io.github.daneshselwal.wristlore.design.Aside
+import io.github.daneshselwal.wristlore.design.HorizonSheet
+import io.github.daneshselwal.wristlore.design.Lens
+import io.github.daneshselwal.wristlore.design.MainButton
+import io.github.daneshselwal.wristlore.design.Mark
+import io.github.daneshselwal.wristlore.design.Note
+import io.github.daneshselwal.wristlore.design.QuietButton
+import io.github.daneshselwal.wristlore.design.Say
+import io.github.daneshselwal.wristlore.design.Title
+import io.github.daneshselwal.wristlore.design.Wrist
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,37 +125,31 @@ internal fun WallpaperPage(vm: WatchViewModel) {
         else -> "Claude Sun 6"
     }
     val ready = !vm.busy && !preparing && auth == null
-    Panel {
-        Text("Claude Sun 6 · animated day and night")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(sun.asImageBitmap(), "Claude Sun 6", Modifier.size(68.dp).clip(CircleShape))
-            TextButton(enabled = ready, onClick = { agent = null; photo = null; message = "" }) { Text("Choose Sun 6") }
-            TextButton(enabled = ready, onClick = { picker.launch("image/*") }) { Text("Pick photo") }
-        }
-        pending?.let {
-            Text("Agent photo · request ${it.id.take(8)}")
-            Row {
-                OutlinedButton(enabled = ready, onClick = { photo = null; agent = it; message = "" }) { Text("Preview photo") }
-                TextButton(enabled = ready, onClick = { wallpaperInbox.decide(it,false) }) { Text("Discard") }
+    Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), Alignment.Center) {
+        Lens(240.dp, Wrist.light.rim) { Image(preview.asImageBitmap(), title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    }
+    Title(title, size = 32.sp)
+    Say(if (photo == null && agent == null) "The animated day and night face. Or pick a photo and crop it to the round screen." else "This is how it will look, 466 by 466 pixels.")
+    pending?.let {
+        Section("A photo is waiting") {
+            Aside("Sent by your agent plugin, request ${it.id.take(8)}.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuietButton("Look at it", enabled = ready, mark = Mark.Photo) { photo = null; agent = it; message = "" }
+                WordAction(enabled = ready, onClick = { wallpaperInbox.decide(it,false) }) { Text("Discard") }
             }
         }
     }
-    Panel {
-        Text("$title · 466 × 466")
-        Image(preview.asImageBitmap(), title, Modifier.fillMaxWidth().height(224.dp).wrapContentSize().size(224.dp).clip(CircleShape))
-        if (photo != null) {
-            Text("Zoom")
-            Slider(zoom, { zoom = it }, valueRange = 1f..4f, enabled = ready)
-            Text("Horizontal position")
-            Slider(x, { x = it }, enabled = ready)
-            Text("Vertical position")
-            Slider(y, { y = it }, enabled = ready)
-        }
-        Text("Experimental · May restart the watch and erase today's counters. Needs a free slot.", color = Palette.Accent)
-        if (!connected) Text("Connect the watch before uploading.")
-        if (message.isNotBlank()) Text(message)
-        vm.faceProgress?.let { Text("Uploading… $it%") }
-        Button(enabled = connected && ready, onClick = {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuietButton(if (photo == null) "Pick a photo" else "Another photo", enabled = ready, mark = Mark.Photo) { picker.launch("image/*") }
+        if (photo != null || agent != null) QuietButton("Use Sun 6", enabled = ready) { agent = null; photo = null; message = "" }
+    }
+    if (photo != null) Column {
+        Crop("Zoom", zoom, 1f..4f, ready) { zoom = it }
+        Crop("Left or right", x, 0f..1f, ready) { x = it }
+        Crop("Up or down", y, 0f..1f, ready) { y = it }
+    }
+    if (message.isNotBlank()) Say(message)
+    MainButton(if (preparing) "Preparing…" else "Install on watch", enabled = connected && ready) {
             preparing = true
             message = ""
             val request = agent
@@ -156,25 +164,20 @@ internal fun WallpaperPage(vm: WatchViewModel) {
                 } catch (_: Exception) { message = "Couldn't prepare wallpaper. Nothing sent." }
                 finally { preparing = false }
             }
-        }) { Text(if (preparing) "Preparing…" else "Review upload") }
     }
+    if (!connected) Say("Connect the watch before installing.")
+    Note("Experimental. It may restart the watch and erase today’s counters. Needs a free slot.")
     review?.let { item ->
         fun cancelReview() {
             item.request?.let { wallpaperInbox.decide(it, false) }
             review = null
             message = "Cancelled. Nothing sent."
         }
-        AlertDialog(
-            onDismissRequest = { cancelReview() },
-            title = { Text("Upload ${item.name}?") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Image(item.image.asImageBitmap(), item.name, Modifier.size(120.dp).clip(CircleShape))
-                    Text(WALLPAPER_WARNING)
-                }
-            },
-            dismissButton = { TextButton(onClick = { cancelReview() }) { Text("Cancel") } },
-            confirmButton = { TextButton(enabled = connected && ready, onClick = {
+        HorizonSheet({ cancelReview() }) {
+            Image(item.image.asImageBitmap(), null, Modifier.size(120.dp).clip(CircleShape))
+            Title("Install ${item.name}?", size = 32.sp)
+            Note(WALLPAPER_WARNING)
+            MainButton("Install", enabled = connected && ready) {
                 review = null
                 val request = item.request
                 fun upload() {
@@ -208,7 +211,14 @@ internal fun WallpaperPage(vm: WatchViewModel) {
                             }
                         })
                 }
-            }) { Text("Upload") } }
-        )
+            }
+            QuietButton("Not now", Modifier.fillMaxWidth()) { cancelReview() }
+        }
     }
+}
+
+@Composable
+private fun Crop(name: String, value: Float, range: ClosedFloatingPointRange<Float>, enabled: Boolean, onChange: (Float) -> Unit) {
+    Aside(name)
+    Slider(value, onChange, Modifier.semantics { contentDescription = name }, enabled, range)
 }

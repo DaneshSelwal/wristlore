@@ -11,7 +11,7 @@ shot() { # name, package, extras...
   adb logcat -c
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/.ScreenPreview" "$@" > /dev/null
-  sleep 4
+  sleep 3
   adb exec-out screencap -p > "screens/$name.png"
   if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
     echo "::error::$name crashed"; adb logcat -d -s AndroidRuntime:E | head -40; fails=$((fails+1))
@@ -25,9 +25,12 @@ opens() { # the real first screen has to come up without a crash
   else echo "$1 opened"; fi
 }
 
-lite=io.github.daneshselwal.wristlorelite
-if [ -f apks/wristlore-lite-debug/app-debug.apk ] || find apks/wristlore-lite-debug -name app-debug.apk | grep -q .; then
-  adb install -r "$(find apks/wristlore-lite-debug -name app-debug.apk | head -1)"
+apk=$(find apks -name app-debug.apk | head -1)
+[ -n "$apk" ] || { echo "::error::no APK"; exit 1; }
+adb install -r "$apk"
+
+if [ "$1" = wristlore-lite ]; then
+  lite=io.github.daneshselwal.wristlorelite
   opens $lite
   for f in ClaudeSun Nine Fold Hello Nimbus Codex Lagoon Cosmos Alpine Arctic; do shot "lite-$f" $lite --es face $f; done
   for f in ClaudeSun Fold Nimbus Agy Gemini; do shot "lite-$f-night" $lite --es face $f --ez night true; done
@@ -44,12 +47,8 @@ if [ -f apks/wristlore-lite-debug/app-debug.apk ] || find apks/wristlore-lite-de
   shot lite-small-large-text-watch $lite --es show watch
   adb shell settings put system font_scale 1.0
   adb shell wm size reset; adb shell wm density reset
-else echo "::error::no Lite APK"; fails=$((fails+1)); fi
-
-main=io.github.daneshselwal.cmfcompanion
-apk=$(find apks/android-debug -name app-debug.apk 2>/dev/null | head -1)
-if [ -n "$apk" ]; then
-  adb install -r "$apk"
+else
+  main=io.github.daneshselwal.cmfcompanion
   opens $main
   if adb shell dumpsys package $main | grep -q ScreenPreview; then
     for s in $(cat .github/scripts/main-screens.txt); do
@@ -63,5 +62,5 @@ if [ -n "$apk" ]; then
     adb shell settings put system font_scale 1.0
     adb shell wm size reset; adb shell wm density reset
   fi
-else echo "::error::no main app APK"; fails=$((fails+1)); fi
+fi
 exit $((fails > 0))

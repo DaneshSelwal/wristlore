@@ -176,6 +176,8 @@ object Worlds {
 
     val byKey: Map<String, World> = mapOf(
         "claudesun" to ClaudeSun,
+        "claudeday" to ClaudeSun,
+        "claudenight" to ClaudeSun,
         "nine" to Nine,
         "fold" to Fold,
         "hello" to Hello,

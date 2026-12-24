@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds only: the screens with sample values, for screenshots. Touches no watch or health data. -->
+    <application>
+        <activity android:name=".ScreenPreview" android:exported="true" android:label="Everything X screens" />
+    </application>
+</manifest>

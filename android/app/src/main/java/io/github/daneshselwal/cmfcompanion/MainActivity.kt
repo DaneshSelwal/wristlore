@@ -1,5 +1,6 @@
 package io.github.daneshselwal.cmfcompanion
 
+import androidx.compose.runtime.key
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,16 +11,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,21 +29,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.daneshselwal.cmfcompanion.ai.ClaudeLink
+import io.github.daneshselwal.cmfcompanion.phone.NotifyListener
 import io.github.daneshselwal.cmfcompanion.records.WorkoutInfo
 import io.github.daneshselwal.cmfcompanion.sync.WatchSync
+import io.github.daneshselwal.cmfcompanion.ui.ActivityDetailsPage
 import io.github.daneshselwal.cmfcompanion.ui.ActivityScreen
 import io.github.daneshselwal.cmfcompanion.ui.AppTheme
-import io.github.daneshselwal.cmfcompanion.ui.HealthScreen
-import io.github.daneshselwal.cmfcompanion.ui.Palette
-import io.github.daneshselwal.cmfcompanion.ui.SleepScreen
+import io.github.daneshselwal.cmfcompanion.ui.FacesScreen
+import io.github.daneshselwal.cmfcompanion.ui.LocalBack
+import io.github.daneshselwal.cmfcompanion.ui.MetricPage
+import io.github.daneshselwal.cmfcompanion.ui.Page
+import io.github.daneshselwal.cmfcompanion.ui.Perms
+import io.github.daneshselwal.cmfcompanion.ui.SetupScreen
+import io.github.daneshselwal.cmfcompanion.ui.SleepPage
+import io.github.daneshselwal.cmfcompanion.ui.SubPage
 import io.github.daneshselwal.cmfcompanion.ui.TodayScreen
-import io.github.daneshselwal.cmfcompanion.ui.WatchTab
+import io.github.daneshselwal.cmfcompanion.ui.Vital
+import io.github.daneshselwal.cmfcompanion.ui.WatchHome
 import io.github.daneshselwal.cmfcompanion.ui.WatchViewModel
-import kotlinx.coroutines.launch
+import io.github.daneshselwal.cmfcompanion.ui.YouScreen
+import io.github.daneshselwal.cmfcompanion.ui.currentFace
+import io.github.daneshselwal.wristlore.design.Mark
+import io.github.daneshselwal.wristlore.design.Place
+import io.github.daneshselwal.wristlore.design.PlacesBar
+import io.github.daneshselwal.wristlore.design.Worlds
+import io.github.daneshselwal.wristlore.design.Wrist
 
 class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
@@ -66,8 +79,9 @@ class MainActivity : ComponentActivity() {
         handleLink(intent)
         setContent {
             val vm: WatchViewModel = viewModel()
-            AppTheme(vm.theme) {
-                val dark = Palette.isDark
+            // The app wears the face on the watch; with no watch set up it is a calm sea.
+            AppTheme(vm.theme, Worlds.of(currentFace(vm).takeIf { vm.paired })) {
+                val dark = Wrist.light.dark
                 LaunchedEffect(dark) {
                     val style = if (dark) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                     else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -81,22 +95,26 @@ class MainActivity : ComponentActivity() {
 
 private val BLE_PERMISSIONS = arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
 private val ALL_PERMISSIONS = BLE_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS
-// Nothing X: two tabs at the top, "My devices" and "Health"; everything else opens from tiles.
-private val TABS = listOf("My devices", "Health")
+private enum class Tab { Watch, Health, Faces, You }
+private val PLACES = listOf(
+    Place(Tab.Watch, "Watch", Mark.Watch), Place(Tab.Health, "Health", Mark.Heart),
+    Place(Tab.Faces, "Faces", Mark.Faces), Place(Tab.You, "You", Mark.Person),
+)
 
 @Composable
 fun App(vm: WatchViewModel = viewModel()) {
     val ctx = LocalContext.current
-    var tab by rememberSaveable { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Watch) }
+    var page by rememberSaveable { mutableStateOf<Page?>(null) }       // a page opened from any tab
     var detail by rememberSaveable { mutableStateOf<String?>(null) }   // Health tab sub-page
     var workout by remember { mutableStateOf<WorkoutInfo?>(null) }
     var showSetup by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(vm.askSetup) {
-        if (vm.askSetup && !io.github.daneshselwal.cmfcompanion.ui.Perms.allEssential(ctx)) showSetup = true
+        if (vm.askSetup && !Perms.allEssential(ctx)) showSetup = true
         vm.askSetup = false
     }
     LaunchedEffect(Unit) {
-        if (vm.paired && !io.github.daneshselwal.cmfcompanion.ui.Perms.allEssential(ctx)) showSetup = true
+        if (vm.paired && !Perms.allEssential(ctx)) showSetup = true
     }
 
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -126,70 +144,50 @@ fun App(vm: WatchViewModel = viewModel()) {
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs) }
     }
-    BackHandler(enabled = workout != null || detail != null || tab != 0) {
+    val inside = page != null || workout != null || detail != null
+    val back: () -> Unit = {
         when {
+            page != null -> page = null
             workout != null -> workout = null
             detail != null -> detail = null
-            else -> tab = 0
+            else -> tab = Tab.Watch
         }
     }
+    BackHandler(enabled = inside || tab != Tab.Watch, onBack = back)
 
     if (showSetup) {
         BackHandler { showSetup = false }
-        Scaffold(containerColor = Palette.Bg) { pad ->
-            Box(Modifier.fillMaxSize().padding(pad)) {
-                io.github.daneshselwal.cmfcompanion.ui.SetupScreen {
-                    showSetup = false
-                    io.github.daneshselwal.cmfcompanion.phone.NotifyListener.rebind(ctx)
-                    vm.onOpen()
-                }
+        Box(Modifier.fillMaxSize().background(Wrist.light.ground).navigationBarsPadding()) {
+            SetupScreen {
+                showSetup = false
+                NotifyListener.rebind(ctx)
+                vm.onOpen()
             }
         }
         return
     }
 
-    Scaffold(containerColor = Palette.Bg) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            if (detail == null && workout == null) TopTabs(tab) { tab = it; detail = null }
-            else if (workout == null) Text(
-                "←", fontSize = 26.sp, color = Palette.Text,
-                modifier = Modifier.padding(start = 20.dp, top = 12.dp).clickable { detail = null },
-            )
-            Box(Modifier.fillMaxSize()) {
-                when {
-                    tab == 0 -> WatchTab(
-                        vm, connect, sync, { withPermissions(vm::checkWatch) },
-                        { pickKeyFile.launch(arrayOf("*/*")) }, { showSetup = true },
-                    )
-                    workout != null || detail == "workouts" -> ActivityScreen(vm, workout, { workout = it; if (it == null) detail = "workouts" }, sync)
-                    detail == "activity" -> io.github.daneshselwal.cmfcompanion.ui.ActivityDetailsPage(vm) { detail = "workouts" }
-                    detail == "sleep" -> io.github.daneshselwal.cmfcompanion.ui.SleepPage(vm)
-                    detail == "heart" -> io.github.daneshselwal.cmfcompanion.ui.MetricPage(vm, io.github.daneshselwal.cmfcompanion.ui.Vital.HEART)
-                    detail == "spo2" -> io.github.daneshselwal.cmfcompanion.ui.MetricPage(vm, io.github.daneshselwal.cmfcompanion.ui.Vital.SPO2)
-                    detail == "stress" -> io.github.daneshselwal.cmfcompanion.ui.MetricPage(vm, io.github.daneshselwal.cmfcompanion.ui.Vital.STRESS)
-                    detail == "vitals" -> HealthScreen(vm, sync)
-                    else -> TodayScreen(vm, connect, sync, { showSetup = true }, { workout = it }) { detail = it }
+    Column(Modifier.fillMaxSize().background(Wrist.light.ground).imePadding()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CompositionLocalProvider(LocalBack provides back.takeIf { inside }) {
+                key(tab, page, detail, workout?.start) {   // every page starts at its top
+                    val opened = page
+                    when {
+                        opened != null -> SubPage(vm, opened, { withPermissions(vm::checkWatch) }, { pickKeyFile.launch(arrayOf("*/*")) })
+                        tab == Tab.Watch -> WatchHome(vm, connect, sync, { showSetup = true }) { page = it }
+                        tab == Tab.Faces -> FacesScreen(vm) { page = Page.WALLPAPER }
+                        tab == Tab.You -> YouScreen({ page = it }) { showSetup = true }
+                        workout != null || detail == "workouts" -> ActivityScreen(vm, workout) { workout = it }
+                        detail == "activity" -> ActivityDetailsPage(vm) { detail = "workouts" }
+                        detail == "sleep" -> SleepPage(vm)
+                        detail == "heart" -> MetricPage(vm, Vital.HEART)
+                        detail == "spo2" -> MetricPage(vm, Vital.SPO2)
+                        detail == "stress" -> MetricPage(vm, Vital.STRESS)
+                        else -> TodayScreen(vm, connect, { showSetup = true }, { workout = it }) { detail = it }
+                    }
                 }
             }
         }
-    }
-}
-
-/** "My devices   Health" in Nothing X's serif type, the chosen tab dark, the other grey. */
-@Composable
-private fun TopTabs(tab: Int, onTab: (Int) -> Unit) {
-    androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.Bottom,
-    ) {
-        TABS.forEachIndexed { i, label ->
-            Text(
-                label,
-                fontSize = 24.sp,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                color = if (tab == i) Palette.Text else Palette.Dim,
-                modifier = Modifier.padding(end = 18.dp).clickable { onTab(i) },
-            )
-        }
+        PlacesBar(PLACES, tab) { tab = it; page = null; detail = null; workout = null }
     }
 }

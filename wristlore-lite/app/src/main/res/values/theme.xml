@@ -1,0 +1,7 @@
+<resources>
+    <!-- Ground of the first world, so opening the app does not flash another colour. -->
+    <color name="launch">#FFF6EE</color>
+    <style name="Wristlore" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch</item>
+    </style>
+</resources>

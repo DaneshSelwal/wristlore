@@ -2,6 +2,7 @@
 
 Status: built on the `redesign` branch, waiting for approval. Not merged, not released.
 Clickable preview: open [`docs/redesign/index.html`](redesign/index.html) in a browser.
+Real screens: [`docs/redesign/README.md`](redesign/README.md).
 
 ## What was wrong
 
